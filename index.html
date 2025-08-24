@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe Finder</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <h1><i class="fas fa-utensils"></i> Recipe Finder</h1>
+        <p>Discover delicious recipes from around the world</p>
+        <div class="header-actions">
+          <button id="favoritesBtn" class="favorites-btn">
+            <i class="fas fa-heart"></i>
+            Favorites (<span id="favoritesCount">0</span>)
+          </button>
+          <div class="auth-section">
+            <div id="authButtons" class="auth-buttons">
+              <button id="loginBtn" class="auth-btn">
+                <i class="fas fa-sign-in-alt"></i> Login
+              </button>
+              <button id="registerBtn" class="auth-btn">
+                <i class="fas fa-user-plus"></i> Register
+              </button>
+            </div>
+            <div id="userSection" class="user-section" style="display: none">
+              <div class="user-dropdown">
+                <button id="userMenuBtn" class="user-menu-btn">
+                  <i class="fas fa-user-circle"></i>
+                  <span id="userWelcome">Welcome, User!</span>
+                  <i class="fas fa-chevron-down"></i>
+                </button>
+                <div id="userDropdown" class="dropdown-menu">
+                  <a href="#" id="profileBtn"
+                    ><i class="fas fa-user"></i> My Profile</a
+                  >
+                  <a href="#" id="myRecipesBtn"
+                    ><i class="fas fa-book"></i> My Recipes</a
+                  >
+                  <a href="#" id="cookingHistoryBtn"
+                    ><i class="fas fa-history"></i> Cooking History</a
+                  >
+                  <a href="#" id="shoppingListBtn"
+                    ><i class="fas fa-shopping-cart"></i> Shopping List</a
+                  >
+                  <a href="#" id="settingsBtn"
+                    ><i class="fas fa-cog"></i> Settings</a
+                  >
+                  <a href="#" id="aiChefBtn"
+                    ><i class="fas fa-robot"></i> AI Chef Assistant</a
+                  >
+                  <a href="#" id="mealPlannerBtn"
+                    ><i class="fas fa-calendar-alt"></i> AI Meal Planner</a
+                  >
+                  <div class="dropdown-divider"></div>
+                  <a href="#" id="logoutBtn"
+                    ><i class="fas fa-sign-out-alt"></i> Logout</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Search Section -->
+      <section class="search-section">
+        <div class="search-container">
+          <div class="search-box">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search for recipes (e.g., pasta, chicken, vegetarian)"
+            />
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+            <button
+              id="aiSearchBtn"
+              class="ai-search-btn"
+              title="AI Smart Search"
+            >
+              <i class="fas fa-magic"></i>
+            </button>
+          </div>
+          <div class="ai-suggestions" id="aiSuggestions" style="display: none">
+            <h4><i class="fas fa-lightbulb"></i> AI Suggestions</h4>
+            <div class="suggestion-chips" id="suggestionChips">
+              <!-- AI suggestions will be populated here -->
+            </div>
+          </div>
+          <div class="filters">
+            <select id="dietFilter">
+              <option value="">All Diets</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="gluten-free">Gluten Free</option>
+              <option value="ketogenic">Keto</option>
+              <option value="paleo">Paleo</option>
+            </select>
+            <select id="cuisineFilter">
+              <option value="">All Cuisines</option>
+              <option value="italian">Italian</option>
+              <option value="mexican">Mexican</option>
+              <option value="chinese">Chinese</option>
+              <option value="indian">Indian</option>
+              <option value="american">American</option>
+              <option value="french">French</option>
+              <option value="thai">Thai</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading Spinner -->
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Searching for delicious recipes...</p>
+      </div>
+
+      <!-- Results Section -->
+      <section class="results-section">
+        <div class="section-header">
+          <h2 id="sectionTitle">Discover Recipes</h2>
+          <div class="view-toggle">
+            <button id="allRecipesBtn" class="toggle-btn active">
+              All Recipes
+            </button>
+            <button id="favoritesViewBtn" class="toggle-btn">Favorites</button>
+          </div>
+        </div>
+        <div id="resultsContainer" class="results-container">
+          <!-- Recipe cards will be dynamically inserted here -->
+        </div>
+        <div
+          id="favoritesContainer"
+          class="results-container"
+          style="display: none"
+        >
+          <!-- Favorite recipe cards will be dynamically inserted here -->
+        </div>
+        <div id="noFavoritesMessage" class="no-favorites" style="display: none">
+          <i class="fas fa-heart-broken"></i>
+          <h3>No Favorites Yet</h3>
+          <p>
+            Start adding recipes to your favorites by clicking the heart icon on
+            any recipe!
+          </p>
+        </div>
+      </section>
+
+      <!-- Recipe Modal -->
+      <div class="modal" id="recipeModal">
+        <div class="modal-content">
+          <span class="close" id="closeModal">&times;</span>
+          <div id="modalContent">
+            <!-- Recipe details will be loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" id="errorMessage">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p id="errorText"></p>
+      </div>
+
+      <!-- Authentication Modals -->
+      <!-- Login Modal -->
+      <div class="modal" id="loginModal">
+        <div class="modal-content auth-modal">
+          <span class="close" id="closeLoginModal">&times;</span>
+          <div class="auth-form">
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            <form id="loginForm">
+              <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" required />
+              </div>
+              <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required />
+              </div>
+              <button type="submit" class="auth-submit-btn">
+                <i class="fas fa-sign-in-alt"></i> Login
+              </button>
+            </form>
+            <p class="auth-switch">
+              Don't have an account?
+              <a href="#" id="switchToRegister">Register here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register Modal -->
+      <div class="modal" id="registerModal">
+        <div class="modal-content auth-modal">
+          <span class="close" id="closeRegisterModal">&times;</span>
+          <div class="auth-form">
+            <h2><i class="fas fa-user-plus"></i> Register</h2>
+            <form id="registerForm">
+              <div class="form-group">
+                <label for="registerName">Full Name</label>
+                <input type="text" id="registerName" required />
+              </div>
+              <div class="form-group">
+                <label for="registerEmail">Email</label>
+                <input type="email" id="registerEmail" required />
+              </div>
+              <div class="form-group">
+                <label for="registerPassword">Password</label>
+                <input
+                  type="password"
+                  id="registerPassword"
+                  required
+                  minlength="6"
+                />
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  required
+                  minlength="6"
+                />
+              </div>
+              <button type="submit" class="auth-submit-btn">
+                <i class="fas fa-user-plus"></i> Register
+              </button>
+            </form>
+            <p class="auth-switch">
+              Already have an account?
+              <a href="#" id="switchToLogin">Login here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i>
+        <p id="successText"></p>
+      </div>
+
+      <!-- Profile Modal -->
+      <div class="modal" id="profileModal">
+        <div class="modal-content feature-modal">
+          <span class="close" id="closeProfileModal">&times;</span>
+          <div class="feature-content">
+            <h2><i class="fas fa-user"></i> My Profile</h2>
+            <div class="profile-stats">
+              <div class="stat-card">
+                <i class="fas fa-heart"></i>
+                <div class="stat-info">
+                  <span class="stat-number" id="totalFavorites">0</span>
+                  <span class="stat-label">Favorites</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <i class="fas fa-utensils"></i>
+                <div class="stat-info">
+                  <span class="stat-number" id="recipesCooked">0</span>
+                  <span class="stat-label">Recipes Cooked</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <i class="fas fa-calendar"></i>
+                <div class="stat-info">
+                  <span class="stat-number" id="memberSince">0</span>
+                  <span class="stat-label">Days Member</span>
+                </div>
+              </div>
+            </div>
+            <div class="profile-info">
+              <h3>Account Information</h3>
+              <div class="info-item">
+                <label>Name:</label>
+                <span id="profileName">-</span>
+              </div>
+              <div class="info-item">
+                <label>Email:</label>
+                <span id="profileEmail">-</span>
+              </div>
+              <div class="info-item">
+                <label>Member Since:</label>
+                <span id="profileJoinDate">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shopping List Modal -->
+      <div class="modal" id="shoppingListModal">
+        <div class="modal-content feature-modal">
+          <span class="close" id="closeShoppingListModal">&times;</span>
+          <div class="feature-content">
+            <h2><i class="fas fa-shopping-cart"></i> Shopping List</h2>
+            <div class="shopping-controls">
+              <button id="generateListBtn" class="feature-btn">
+                <i class="fas fa-magic"></i> Generate from Favorites
+              </button>
+              <button id="clearListBtn" class="feature-btn secondary">
+                <i class="fas fa-trash"></i> Clear List
+              </button>
+            </div>
+            <div id="shoppingListContent" class="shopping-list">
+              <div class="empty-state">
+                <i class="fas fa-shopping-basket"></i>
+                <p>Your shopping list is empty</p>
+                <small
+                  >Generate a list from your favorite recipes or add items
+                  manually</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cooking History Modal -->
+      <div class="modal" id="cookingHistoryModal">
+        <div class="modal-content feature-modal">
+          <span class="close" id="closeCookingHistoryModal">&times;</span>
+          <div class="feature-content">
+            <h2><i class="fas fa-history"></i> Cooking History</h2>
+            <div id="cookingHistoryContent" class="history-list">
+              <div class="empty-state">
+                <i class="fas fa-clock"></i>
+                <p>No cooking history yet</p>
+                <small
+                  >Start cooking recipes to track your culinary journey</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Recipes Modal -->
+      <div class="modal" id="myRecipesModal">
+        <div class="modal-content feature-modal">
+          <span class="close" id="closeMyRecipesModal">&times;</span>
+          <div class="feature-content">
+            <h2><i class="fas fa-book"></i> My Recipes</h2>
+            <div class="recipe-controls">
+              <button id="addRecipeBtn" class="feature-btn">
+                <i class="fas fa-plus"></i> Add New Recipe
+              </button>
+            </div>
+            <div id="myRecipesContent" class="my-recipes-list">
+              <div class="empty-state">
+                <i class="fas fa-book-open"></i>
+                <p>No personal recipes yet</p>
+                <small
+                  >Create your own recipes and share them with the
+                  community</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Chef Assistant Modal -->
+      <div class="modal" id="aiChefModal">
+        <div class="modal-content ai-modal">
+          <span class="close" id="closeAiChefModal">&times;</span>
+          <div class="ai-content">
+            <h2><i class="fas fa-robot"></i> AI Chef Assistant</h2>
+            <div class="ai-chat-container">
+              <div class="ai-chat-messages" id="aiChatMessages">
+                <div class="ai-message">
+                  <div class="ai-avatar">🤖</div>
+                  <div class="message-content">
+                    <p>
+                      Hello! I'm your AI Chef Assistant. I can help you with:
+                    </p>
+                    <ul>
+                      <li>Recipe recommendations based on your preferences</li>
+                      <li>Cooking tips and techniques</li>
+                      <li>Ingredient substitutions</li>
+                      <li>Nutritional information</li>
+                      <li>Meal planning suggestions</li>
+                    </ul>
+                    <p>What would you like to know?</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-input-container">
+                <input
+                  type="text"
+                  id="aiChatInput"
+                  placeholder="Ask me anything about cooking..."
+                />
+                <button id="aiSendBtn">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+              <div class="ai-quick-actions">
+                <button
+                  class="quick-action-btn"
+                  onclick="recipeFinder.askAI('Suggest a healthy dinner recipe')"
+                >
+                  🥗 Healthy Dinner
+                </button>
+                <button
+                  class="quick-action-btn"
+                  onclick="recipeFinder.askAI('Quick 15-minute meals')"
+                >
+                  ⚡ Quick Meals
+                </button>
+                <button
+                  class="quick-action-btn"
+                  onclick="recipeFinder.askAI('Vegetarian protein sources')"
+                >
+                  🌱 Vegetarian
+                </button>
+                <button
+                  class="quick-action-btn"
+                  onclick="recipeFinder.askAI('Dessert ideas')"
+                >
+                  🍰 Desserts
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Meal Planner Modal -->
+      <div class="modal" id="mealPlannerModal">
+        <div class="modal-content ai-modal">
+          <span class="close" id="closeMealPlannerModal">&times;</span>
+          <div class="ai-content">
+            <h2><i class="fas fa-calendar-alt"></i> AI Meal Planner</h2>
+            <div class="meal-planner-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Dietary Preferences</label>
+                  <select id="plannerDiet" multiple>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="gluten-free">Gluten Free</option>
+                    <option value="keto">Keto</option>
+                    <option value="paleo">Paleo</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Number of Days</label>
+                  <select id="plannerDays">
+                    <option value="3">3 Days</option>
+                    <option value="7" selected>1 Week</option>
+                    <option value="14">2 Weeks</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Cooking Time Preference</label>
+                  <select id="plannerTime">
+                    <option value="quick">Quick (Under 30 min)</option>
+                    <option value="medium" selected>Medium (30-60 min)</option>
+                    <option value="long">Long (60+ min)</option>
+                    <option value="mixed">Mixed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Budget Range</label>
+                  <select id="plannerBudget">
+                    <option value="low">Budget Friendly</option>
+                    <option value="medium" selected>Moderate</option>
+                    <option value="high">Premium</option>
+                  </select>
+                </div>
+              </div>
+              <button id="generateMealPlanBtn" class="ai-generate-btn">
+                <i class="fas fa-magic"></i> Generate AI Meal Plan
+              </button>
+            </div>
+            <div
+              id="mealPlanResults"
+              class="meal-plan-results"
+              style="display: none"
+            >
+              <!-- Generated meal plan will appear here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

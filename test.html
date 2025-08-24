@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Recipe Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+        }
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .loading {
+            color: #6c757d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Recipe Finder API Test</h1>
+        <p>Test karte hain ki API kaam kar rahi hai ya nahi:</p>
+        
+        <div class="test-section">
+            <h3>API Connection Tests</h3>
+            <button class="test-button" onclick="testRandomRecipe()">Test Random Recipe</button>
+            <button class="test-button" onclick="testSearchRecipe()">Test Search (Chicken)</button>
+            <button class="test-button" onclick="testSearchByLetter()">Test Search by Letter (C)</button>
+            <button class="test-button" onclick="testAllAPIs()">Test All APIs</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const baseURL = 'https://www.themealdb.com/api/json/v1/1';
+        
+        function addResult(message, type = 'result') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = message;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function testRandomRecipe() {
+            clearResults();
+            addResult('Testing random recipe API...', 'loading');
+            
+            try {
+                const response = await fetch(`${baseURL}/random.php`);
+                const data = await response.json();
+                
+                if (data.meals && data.meals[0]) {
+                    addResult(`✅ Random Recipe Success: ${data.meals[0].strMeal}`, 'success');
+                } else {
+                    addResult('❌ Random Recipe Failed: No data returned', 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Random Recipe Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSearchRecipe() {
+            addResult('Testing search recipe API (chicken)...', 'loading');
+            
+            try {
+                const response = await fetch(`${baseURL}/search.php?s=chicken`);
+                const data = await response.json();
+                
+                if (data.meals && data.meals.length > 0) {
+                    addResult(`✅ Search Success: Found ${data.meals.length} chicken recipes`, 'success');
+                    addResult(`First recipe: ${data.meals[0].strMeal}`, 'success');
+                } else {
+                    addResult('❌ Search Failed: No chicken recipes found', 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Search Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSearchByLetter() {
+            addResult('Testing search by letter API (C)...', 'loading');
+            
+            try {
+                const response = await fetch(`${baseURL}/search.php?f=c`);
+                const data = await response.json();
+                
+                if (data.meals && data.meals.length > 0) {
+                    addResult(`✅ Letter Search Success: Found ${data.meals.length} recipes starting with C`, 'success');
+                } else {
+                    addResult('❌ Letter Search Failed: No recipes found', 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Letter Search Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAllAPIs() {
+            clearResults();
+            addResult('Testing all APIs...', 'loading');
+            
+            await testRandomRecipe();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            await testSearchRecipe();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            await testSearchByLetter();
+            
+            addResult('🏁 All tests completed!', 'success');
+        }
+
+        // Auto-run basic test on page load
+        window.onload = function() {
+            setTimeout(testRandomRecipe, 1000);
+        };
+    </script>
+</body>
+</html>
